@@ -20,11 +20,63 @@ export const APP_BRAND = {
 } as const;
 
 export const NAV_ROUTES = [
-  { path: '/', label: '广场思辨', mode: 'agora' },
-  { path: '/library', label: '原典书库', mode: 'library' },
-  { path: '/constellation', label: '星图', mode: 'constellation' },
-  { path: '/timeline', label: '时间轴', mode: 'timeline' },
-  { path: '/debate', label: '辩论树', mode: 'debate' },
+  { path: '/', label: '广场思辨', mode: 'agora', matchPrefix: '/' },
+  { path: '/library', label: '原典书库', mode: 'library', matchPrefix: '/library' },
+  { path: '/constellation', label: '知识图谱', mode: 'atlas', matchPrefix: '/constellation' },
+] as const;
+
+export const ATLAS_SUB_ROUTES = [
+  { path: '/constellation', label: '思想星图' },
+  { path: '/timeline', label: '历史时间轴' },
+  { path: '/debate', label: '命题辩论树' },
+] as const;
+
+export const CHAT_DEPTH_OPTIONS = [
+  {
+    id: 'beginner',
+    label: '零基础导读',
+    desc: '先用生活直觉讲懂，再温和引出概念',
+    placeholder: '随时问任何哲学、政治或经济学问题（不用先选章节）...',
+  },
+  {
+    id: 'socratic',
+    label: '深入思辨',
+    desc: '苏格拉底反诘、检验隐含前提与学派交锋',
+    placeholder: '抛出你的观点、反例或原典疑问，展开苏格拉底交锋...',
+  },
+] as const;
+
+export const BEGINNER_STARTER_PROMPTS = [
+  {
+    title: '自由意志是错觉吗？',
+    question: '如果大脑和宇宙都遵循物理规律，人类真的有“自由意志”吗？请用通俗例子带我入门。',
+    tag: '哲学入门',
+  },
+  {
+    title: '为什么大家越卷越累？',
+    question: '为什么明明每个人都在理性努力（比如加班或抢学区房），结果大家反而都更累了？',
+    tag: '博弈论入门',
+  },
+  {
+    title: '太阳明天一定会升起吗？',
+    question: '过去太阳每天都升起，为什么哲学家休谟却说这不能证明明天太阳一定会升起？',
+    tag: '认识论入门',
+  },
+] as const;
+
+export const PROPOSITION_SOURCE_TABS = [
+  {
+    id: 'study',
+    label: '根据最近学习',
+    shortLabel: '最近学习',
+    desc: '结合系统路线章节、原典阅读批注与概念卡拟题',
+  },
+  {
+    id: 'chat',
+    label: '根据最近所聊',
+    shortLabel: '最近所聊',
+    desc: '顺着你最近对话里的问题与概念继续延伸拟题',
+  },
 ] as const;
 
 export const QUICK_MODE_OPTIONS: readonly {

@@ -15,6 +15,11 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, quote
 
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+if APP_DIR not in sys.path:
+    sys.path.insert(0, APP_DIR)
+import llm_bridge
+
 try:
     import openpyxl
     from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -27,13 +32,13 @@ try:
 except ImportError:
     pymupdf = None
 
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(APP_DIR)
 PACKS_DIR = os.path.join(BASE_DIR, "packs")
 LIBRARY_DIR = os.path.join(BASE_DIR, "library")
 LIBRARY_CATALOG_XLSX = os.path.join(LIBRARY_DIR, "PPE开源经典文献总目录.xlsx")
 USER_DIR = os.path.join(BASE_DIR, "user_data")
 USER_PATH = os.path.join(USER_DIR, "user_profile.json")
+LLM_CONFIG_PATH = os.path.join(USER_DIR, "llm_config.json")
 LEGACY_STATE_PATH = os.path.join(BASE_DIR, "data", "ppe_state.json")
 DIST_DIR = os.path.join(BASE_DIR, "frontend", "dist")
 INDEX_PATH = os.path.join(APP_DIR, "index.html")
@@ -116,6 +121,7 @@ def default_user_profile():
         "savedCoords": {},
         "pdfAnnotations": {},    # { bookId: [ { id, bookId, page, kind, tag, quote, note, rects, pin, createdAt, updatedAt } ] }
         "pdfProgress": {},       # { bookId: { page, totalPages, updatedAt } }
+        "chatSessions": [],      # [ { id, title, depth, weekId, updatedAt, turns: [...] } ]
         "cards": cards,
         "marginNotes": notes,
         "stanceHistory": stances
@@ -377,7 +383,7 @@ def load_user():
         u["settings"].setdefault(k, v)
     for k in ("propProgress", "thinkerStatus", "customDebateNodes", "customEdges", "savedCoords", "pdfAnnotations", "pdfProgress"):
         u.setdefault(k, {})
-    for k in ("cards", "marginNotes", "stanceHistory"):
+    for k in ("cards", "marginNotes", "stanceHistory", "chatSessions"):
         u.setdefault(k, [])
     return u
 
@@ -698,6 +704,9 @@ class AtlasHandler(BaseHTTPRequestHandler):
             })
         elif parsed.path == "/api/library/catalog":
             self._send_json(load_library_catalog())
+        elif parsed.path == "/api/llm/config":
+            cfg = llm_bridge.load_llm_config(LLM_CONFIG_PATH)
+            self._send_json(llm_bridge.public_llm_config(cfg))
         elif parsed.path == "/api/library/file":
             qs = parse_qs(parsed.query)
             rel = qs.get("path", [""])[0]
@@ -766,12 +775,76 @@ class AtlasHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": True, "updatedAt": saved["updatedAt"]})
             except Exception as e:
                 self._send_json({"ok": False, "error": str(e)}, code=400)
+        elif parsed.path == "/api/llm/config":
+            try:
+                patch = self._read_json_body()
+                saved = llm_bridge.save_llm_config(LLM_CONFIG_PATH, patch)
+                self._send_json({"ok": True, "config": llm_bridge.public_llm_config(saved)})
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, code=400)
         else:
             self._send_json({"error": "Not found"}, code=404)
 
     def do_POST(self):
         parsed = urlparse(self.path)
-        if parsed.path == "/api/library/export-annotated":
+        if parsed.path == "/api/llm/test":
+            try:
+                patch = self._read_json_body()
+                cur = llm_bridge.load_llm_config(LLM_CONFIG_PATH)
+                merged = dict(cur)
+                for k in ("provider", "baseUrl", "model", "useProxy", "proxyUrl", "temperature"):
+                    if k in patch:
+                        merged[k] = patch[k]
+                if patch.get("apiKey") and str(patch["apiKey"]).strip():
+                    merged["apiKey"] = str(patch["apiKey"]).strip()
+                res = llm_bridge.test_llm_connection(merged)
+                self._send_json(res, code=200 if res.get("ok") else 400)
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, code=400)
+        elif parsed.path == "/api/chat/stream":
+            try:
+                payload = self._read_json_body()
+                cfg = llm_bridge.load_llm_config(LLM_CONFIG_PATH)
+                messages = payload.get("messages") or []
+                depth = str(payload.get("depth") or "beginner")
+                chapter_ctx = str(payload.get("chapterContext") or "")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Connection", "close")
+                self.end_headers()
+                for evt in llm_bridge.iter_chat_stream(cfg, messages, depth=depth, chapter_context=chapter_ctx):
+                    line = f"data: {json.dumps(evt, ensure_ascii=False)}\n\n".encode("utf-8")
+                    self.wfile.write(line)
+                    self.wfile.flush()
+            except BrokenPipeError:
+                pass
+            except Exception as e:
+                try:
+                    err_line = f"data: {json.dumps({'type': 'error', 'error': str(e)}, ensure_ascii=False)}\n\n".encode("utf-8")
+                    self.wfile.write(err_line)
+                    self.wfile.flush()
+                except Exception:
+                    pass
+        elif parsed.path == "/api/chat/propositions":
+            try:
+                payload = self._read_json_body()
+                cfg = llm_bridge.load_llm_config(LLM_CONFIG_PATH)
+                mode = str(payload.get("mode") or "study")
+                if mode not in ("study", "chat"):
+                    mode = "study"
+                context_summary = str(payload.get("contextSummary") or "")
+                exclude_titles = payload.get("excludeTitles") or []
+                res = llm_bridge.generate_propositions(
+                    cfg,
+                    mode=mode,
+                    context_summary=context_summary,
+                    exclude_titles=exclude_titles,
+                )
+                self._send_json(res, code=200)
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, code=400)
+        elif parsed.path == "/api/library/export-annotated":
             try:
                 payload = self._read_json_body()
                 book_id = str(payload.get("bookId") or "")

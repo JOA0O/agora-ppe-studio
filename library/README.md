@@ -1,23 +1,24 @@
-# 原典书库目录（Local PDF Library）
+# 原典书库目录（Open-Source & Public-Domain PPE Library）
 
-本目录用于存放你本地下载的公版、开源或自译 PDF 原典文献。为遵守版权规范并保持 Git 仓库轻量，`.gitignore` 已默认忽略本目录下的所有 PDF 与 Excel 文件（仅保留本说明文件）。
+本目录随仓库开箱内置 **142 份经逐一版权核查的公版/开放获取原典与中文精译对照版**（合计 **115 份 PDF + 27 份 EPUB**，约 477 MB），并附完整编目清单 `PPE开源经典文献总目录.xlsx`。
+
+## 目录结构
+
+- **`中文精译对照版/`**（45 份 PDF，约 49.7 MB）：按 `W01`–`W12` 组织的 A4 横版洛布古典左右对开双语精排本（象牙纸底 + Georgia 西文衬线 + 开源霞鹜文楷 LXGW WenKai），开箱即可在 **Agora → 原典书库 (`/library`)** 流畅划词精读。
+- **`W01_认识论与科学哲学/` ～ `W12_复杂世界与个人哲学/`**（97 份文件，约 427.7 MB）：涵盖 63+ 份公版/OA 原文 PDF 与 27 份 EPUB 原典，全部来源于合法公版或官方开放获取源。
+- **`PPE开源经典文献总目录.xlsx`**：四表编目索引，包含：
+  1. `中文精译对照版总览`（52 份中文/双语可读 PDF，4,323 页）
+  2. `全部原始下载总览(97份)`（逐项标注语种、格式与版权/许可状态）
+  3. `受版权保护书目与获取指南`（49 项仍在版权期内的现代著作——**严格遵守版权未收录盗版**，仅给出正版与官方 OA 替代指引）
+  4. `分周统计汇总`
 
 ## 使用方法
 
-1. **直接放入 PDF**：将任意 `.pdf` 文件放入本目录，或按学习周次放入子目录（如 `library/W01_认识论与科学哲学/`、`library/中文精译对照版/W01_.../`）。
-2. **自动识别与归类**：重启或刷新 **Agora · 雅典广场 → 原典书库 (`/library`)**，后端会自动识别路径中的 `W01`–`W12` 编号及语种分类，立即支持：
-   - 离线高清渲染与中英文划词高亮
-   - **【命 / 前 / 漏 / 思】** 四类批注与页边钉注
-   - 自动记忆每本书的上次阅读页码与进度
-   - 批注一键同步至全局三色边注本与 5-Sheet Excel 档案
-   - 一键将任意原典摘录与笔记送往「广场思辨」展开苏格拉底交锋
-   - **导出含标准 PDF 批注的独立副本（`*_笔记版.pdf`，绝不覆盖原文件）**
+1. 启动 **Agora · 雅典广场** 后直接进入顶部 **`原典书库` (`/library`)** 即可按周次、语种检索并秒开全部 115 份内置 PDF。
+2. 你也可以随时把更多合法公版或自用 PDF 放进本目录（或对应周次子目录），刷新页面自动识别编目。
+3. 支持中英文精准划词高亮、**【命 / 前 / 漏 / 思】** 四类批注与页边钉注、自动记忆阅读页码、一键 **`送往广场思辨`**，以及通过 PyMuPDF 导出含标准 PDF 批注的独立副本（`*_笔记版.pdf` 已被 `.gitignore` 忽略，绝不覆盖原文件也不会误提交个人笔记）。
 
-## 推荐合法公版 / 开放获取（Open Access）文献来源
+## 版权与来源声明
 
-- **[Early Modern Texts](https://www.earlymoderntexts.com/)**：笛卡尔、休谟、康德、霍布斯、洛克、卢梭、密尔、边沁、亚当·斯密等现代精校公版英文 PDF。
-- **[Project Gutenberg](https://www.gutenberg.org/)**：柏拉图、亚里士多德、修昔底德、托克维尔、马基雅维利、尼采、塞涅卡、蒙田等公版全本。
-- **[Wikisource（维基文库）](https://zh.wikisource.org/)**：严复译《群己权界论》《原富》《法意》、韦伯德文原版《以学术为业》《以政治为业》等。
-- **[Marxists Internet Archive](https://www.marxists.org/)**：《1844年经济学哲学手稿》《关于费尔巴哈的提纲》《资本论》《机械复制时代的艺术作品》等中文/英文公版文献。
-- **[NobelPrize.org](https://www.nobelprize.org/)**：哈耶克、弗里德曼、科斯、诺斯、纳什、森、阿克洛夫、谢林、奥斯特罗姆、塞勒、阿西莫格鲁等诺贝尔经济学奖讲演原文 PDF。
-- **[CORE Econ](https://www.core-econ.org/)**：开放获取现代经济学教材（含官方中文版，注意其 CC-BY-NC-ND 4.0 许可）。
+- 全部收录原文均来自 **[Early Modern Texts](https://www.earlymoderntexts.com/)**、**[Project Gutenberg](https://www.gutenberg.org/)**、**[Internet Archive (Public Domain)](https://archive.org/)**、**[Wikisource（维基文库）](https://zh.wikisource.org/)**、**[Marxists Internet Archive](https://www.marxists.org/)**、**[NobelPrize.org](https://www.nobelprize.org/)**、**[CORE Econ](https://www.core-econ.org/)**（CC-BY-NC-ND 4.0）以及牛津 / 普林斯顿 / MIT / Levy Institute 官方开放获取论文。
+- 第三方公版与开放获取文献各自保留其原始公版状态或原许可条款（如 CORE Econ 遵循 CC-BY-NC-ND 4.0），不受仓库软件代码的 `MITNC-1.1` 协议重新授权影响。

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CanvasBottomHud } from '../components/CanvasBottomHud';
 import { DebateInspector } from '../components/DebateInspector';
 import { DebateTreeSvg } from '../components/DebateTreeSvg';
+import { GraphStudioBar } from '../components/GraphStudioBar';
 import { useCanvasCamera } from '../hooks/useCanvasCamera';
 import type { CurriculumPack, DebateNode, UserProfile } from '../types/atlas';
 import { buildScopedUniverse, computeDebateTreeLayout } from '../utils/graphLayouts';
@@ -11,6 +12,7 @@ export interface DebateTreePageProps {
   readonly user: UserProfile;
   readonly weekScope: string;
   readonly focusMode: boolean;
+  readonly onScopeChange: (scope: string) => void;
   readonly onAddChildBranch: (weekId: string, parentId: string | null) => void;
   readonly onDeleteCustomBranch: (weekId: string, nodeId: string) => void;
   readonly onCopyDebatePrompt: (node: DebateNode) => void;
@@ -22,6 +24,7 @@ export const DebateTreePage: React.FC<DebateTreePageProps> = ({
   user,
   weekScope,
   focusMode,
+  onScopeChange,
   onAddChildBranch,
   onDeleteCustomBranch,
   onCopyDebatePrompt,
@@ -82,7 +85,17 @@ export const DebateTreePage: React.FC<DebateTreePageProps> = ({
 
   return (
     <main className="agora-paper-canvas relative h-screen w-screen overflow-hidden pt-[52px]">
-      <div className="pointer-events-none absolute left-6 top-[68px] z-10">
+      <GraphStudioBar
+        pack={pack}
+        scope={weekScope}
+        inspectorVisible={inspectorVisible}
+        showPathAndTour={false}
+        pathModeActive={false}
+        tourActive={false}
+        onScopeChange={onScopeChange}
+      />
+
+      <div className="pointer-events-none absolute left-6 top-[112px] z-10">
         <div className="font-mono text-[10.5px] font-medium tracking-[0.14em] text-graphite dark:text-graphite uppercase">
           DIALECTIC TREE · {activeWeekObj.id}
         </div>

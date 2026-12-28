@@ -1,12 +1,13 @@
-# Personal study progress, private notes & local exports (NEVER commit personal data!)
+# Personal study progress, private notes, API keys & local exports (NEVER commit personal data!)
 /user_data/
 /data/
 *.xlsx
 *.docx
+~$*
+*_笔记版.pdf
 
-# Local PDF Library (users drop their own PDFs here; keep only the onboarding guide tracked)
-/library/*
-!/library/README.md
+# Keep the curated open-source library catalog tracked (all PDFs/EPUBs in /library/ are public-domain / OA)
+!/library/PPE开源经典文献总目录.xlsx
 
 # Legacy local scripts & superseded prototype components (kept locally, excluded from open-source repo)
 /app/init_data.py

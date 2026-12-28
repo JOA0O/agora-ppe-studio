@@ -18,7 +18,7 @@ export const PathFinderBanner: React.FC<PathFinderBannerProps> = ({
   const rightMarginClass = inspectorVisible ? 'right-[352px]' : 'right-5';
 
   return (
-    <div className={`pointer-events-none fixed left-5 top-[66px] z-30 flex justify-center ${rightMarginClass}`}>
+    <div className={`pointer-events-none fixed left-5 top-[110px] z-30 flex justify-center ${rightMarginClass}`}>
       <div className="pointer-events-auto flex max-w-full items-center gap-3 rounded-full border border-ochre/60 bg-sheet/95 dark:bg-sheet/95 px-4 py-1.5 text-xs text-ink dark:text-ink shadow-composer backdrop-blur-sm">
         <RouteIcon className="h-3.5 w-3.5 shrink-0 text-ochre" />
         <span className="truncate font-medium">{statusText}</span>

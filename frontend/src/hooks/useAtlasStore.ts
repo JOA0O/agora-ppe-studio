@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   BootstrapPayload,
+  ChatSession,
   ConceptCard,
   CurriculumPack,
   DebateNode,
@@ -64,6 +65,7 @@ export interface AtlasStoreValue {
   readonly deletePdfAnnotation: (bookId: string, annId: string) => Promise<void>;
   readonly savePdfProgress: (bookId: string, page: number, totalPages: number) => Promise<void>;
   readonly exportAnnotatedPdf: (bookId: string, relPath: string, bookTitle: string) => Promise<void>;
+  readonly saveChatSessions: (sessions: readonly ChatSession[]) => Promise<void>;
   readonly exportExcel: () => Promise<void>;
   readonly importPackFile: (file: File) => Promise<void>;
   readonly reloadBootstrap: () => Promise<void>;
@@ -623,6 +625,16 @@ export function useAtlasStore(): AtlasStoreValue {
     [showToast],
   );
 
+  const saveChatSessions = useCallback(
+    async (sessions: readonly ChatSession[]) => {
+      const cur = userRef.current;
+      if (!cur) return;
+      const next: UserProfile = { ...cur, chatSessions: sessions };
+      await persistUser(next);
+    },
+    [persistUser],
+  );
+
   const exportExcel = useCallback(async () => {
     try {
       const res = await fetch('/api/export/xlsx', { method: 'POST' });
@@ -693,6 +705,7 @@ export function useAtlasStore(): AtlasStoreValue {
     deletePdfAnnotation,
     savePdfProgress,
     exportAnnotatedPdf,
+    saveChatSessions,
     exportExcel,
     importPackFile,
     reloadBootstrap,

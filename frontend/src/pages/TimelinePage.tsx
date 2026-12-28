@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CanvasBottomHud } from '../components/CanvasBottomHud';
+import { GraphStudioBar } from '../components/GraphStudioBar';
 import { PathFinderBanner } from '../components/PathFinderBanner';
 import { ThinkerInspector } from '../components/ThinkerInspector';
 import { TimelineCanvasSvg } from '../components/TimelineCanvasSvg';
@@ -27,6 +28,9 @@ export interface TimelinePageProps {
   readonly pathStatusText: string;
   readonly onPathPick: (id: string, thinkers: readonly ScopedThinker[], edges: ReturnType<typeof buildScopedUniverse>['edges']) => void;
   readonly onExitPathMode: () => void;
+  readonly onScopeChange: (scope: string) => void;
+  readonly onTogglePathMode: () => void;
+  readonly onStartTour: () => void;
   readonly tourActive: boolean;
   readonly tourWeekId: string;
   readonly tourIndex: number;
@@ -55,6 +59,9 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({
   pathStatusText,
   onPathPick,
   onExitPathMode,
+  onScopeChange,
+  onTogglePathMode,
+  onStartTour,
   tourActive,
   tourWeekId,
   tourIndex,
@@ -123,6 +130,18 @@ export const TimelinePage: React.FC<TimelinePageProps> = ({
 
   return (
     <main className="agora-paper-canvas relative h-screen w-screen overflow-hidden pt-[52px]">
+      <GraphStudioBar
+        pack={pack}
+        scope={scope}
+        inspectorVisible={inspectorVisible}
+        showPathAndTour={true}
+        pathModeActive={pathModeActive}
+        tourActive={tourActive}
+        onScopeChange={onScopeChange}
+        onTogglePathMode={onTogglePathMode}
+        onStartTour={onStartTour}
+      />
+
       <TimelineCanvasSvg
         svgRef={svgRef}
         layout={layout}

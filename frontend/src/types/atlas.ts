@@ -8,6 +8,56 @@ export type PdfNoteTag = '命' | '前' | '漏' | '思';
 export type StanceChoice = '赞同命题' | '反驳命题' | '取决于前提';
 export type QuickModeId = '概念辨析' | '思想实验' | '流派交锋' | '原典精读';
 export type SocraticFollowUpKind = 'challenge' | 'compare' | 'real_case';
+export type ChatDepthId = 'beginner' | 'socratic';
+export type ChatSessionKind = 'free' | 'curriculum';
+export type PropositionSourceMode = 'study' | 'chat';
+
+export interface SuggestedProposition {
+  readonly id: string;
+  readonly title: string;
+  readonly question: string;
+  readonly source: PropositionSourceMode | 'starter';
+  readonly sourceBadge: string;
+  readonly reason: string;
+  readonly weekId?: string;
+  readonly generatedBy?: 'local' | 'llm';
+}
+
+export interface LlmProviderPreset {
+  readonly id: string;
+  readonly name: string;
+  readonly baseUrl: string;
+  readonly defaultModel: string;
+  readonly models: readonly string[];
+  readonly requiresKey: boolean;
+  readonly hint: string;
+}
+
+export interface LlmPublicConfig {
+  readonly provider: string;
+  readonly baseUrl: string;
+  readonly model: string;
+  readonly hasKey: boolean;
+  readonly apiKeyMasked: string;
+  readonly ready: boolean;
+  readonly useProxy: boolean;
+  readonly proxyUrl: string;
+  readonly temperature: number;
+  readonly presets: readonly LlmProviderPreset[];
+}
+
+export interface ChatSession {
+  readonly id: string;
+  readonly kind?: ChatSessionKind;
+  readonly title: string;
+  readonly depth: ChatDepthId;
+  readonly weekId?: string;
+  readonly chapterContext?: string;
+  readonly archived?: boolean;
+  readonly archivedAt?: string;
+  readonly updatedAt: string;
+  readonly turns: readonly SocraticTurn[];
+}
 
 export interface VolumeMeta {
   readonly id: string;
@@ -169,12 +219,17 @@ export interface SocraticTurn {
   readonly userQuestion: string;
   readonly coreIntuition: string;
   readonly paragraphs: readonly string[];
-  readonly quote: {
+  readonly quote?: {
     readonly text: string;
     readonly source: string;
   };
   readonly counterPerspectives: readonly SocraticCounterItem[];
+  readonly followUps?: readonly string[];
   readonly nextBridge?: string;
+  readonly rawMarkdown?: string;
+  readonly isStreaming?: boolean;
+  readonly isOfflineDemo?: boolean;
+  readonly errorMsg?: string;
   readonly defaultCounterExpanded?: boolean;
   readonly propId?: string;
   readonly thinkerId?: string;
@@ -281,6 +336,7 @@ export interface UserProfile {
   readonly savedCoords: Readonly<Record<string, Readonly<Record<string, readonly [number, number]>>>>;
   readonly pdfAnnotations?: Readonly<Record<string, readonly PdfAnnotation[]>>;
   readonly pdfProgress?: Readonly<Record<string, PdfReadingProgress>>;
+  readonly chatSessions?: readonly ChatSession[];
   readonly cards: readonly ConceptCard[];
   readonly marginNotes: readonly MarginNote[];
   readonly stanceHistory: readonly StanceHistoryItem[];

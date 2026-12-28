@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { ApiConfigModal } from './components/ApiConfigModal';
 import { AtlasModals } from './components/AtlasModals';
 import { CardsNotesDrawer } from './components/CardsNotesDrawer';
 import { SettingsDrawer } from './components/SettingsDrawer';
 import { TopNavBar } from './components/TopNavBar';
-import { useAgoraDialogue } from './hooks/useAgoraDialogue';
+import { useAgoraChat } from './hooks/useAgoraChat';
 import { useAtlasStore } from './hooks/useAtlasStore';
 import { useGuidedTour } from './hooks/useGuidedTour';
+import { useLlmConfig } from './hooks/useLlmConfig';
 import { usePathFinder } from './hooks/usePathFinder';
 import { ConstellationPage } from './pages/ConstellationPage';
 import { DebateTreePage } from './pages/DebateTreePage';
@@ -20,54 +22,25 @@ import type {
   LibraryBook,
   PdfAnnotation,
   ScopedThinker,
-  SocraticTurn,
-  WeekModule,
 } from './types/atlas';
 
 export interface AtlasShellProps {
   readonly className?: string;
 }
 
-const FALLBACK_WEEK: WeekModule = {
-  id: 'W01',
-  volumeId: 'V1',
-  order: 1,
-  prereq: [],
-  title: '认识的边界',
-  theme: '认识论与科学哲学',
-  difficulty: '入门→硬核',
-  estHours: 6,
-  coreQuestion: '',
-  readings: [],
-  thinkers: [],
-  edges: [],
-  dailyPropositions: [
-    {
-      id: 'W01-D1',
-      day: 1,
-      thinkerId: 'hume',
-      nextTopic: '',
-      proposition: '',
-      context: '',
-      rebuttals: [],
-      leadsTo: '',
-    },
-  ],
-  debateTree: [],
-};
-
 const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
   const store = useAtlasStore();
+  const llm = useLlmConfig(store.showToast);
   const pathFinder = usePathFinder();
   const tour = useGuidedTour();
   const navigate = useNavigate();
   const location = useLocation();
 
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(true);
-  const [focusMode, setFocusMode] = useState(false);
   const [selectedThinkerId, setSelectedThinkerId] = useState<string | null>(null);
   const [cardsDrawerOpen, setCardsDrawerOpen] = useState(false);
   const [settingsDrawerOpen, setSettingsDrawerOpen] = useState(false);
+  const [apiModalOpen, setApiModalOpen] = useState(false);
 
   const [cardModal, setCardModal] = useState<{
     open: boolean;
@@ -87,18 +60,19 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
     defaultSourceId: string | null;
   }>({ open: false, thinkers: [], defaultSourceId: null });
 
-  const activeWeek =
-    store.pack?.weeks.find((w) => w.id === store.activeWeekId) ??
-    store.pack?.weeks[0] ??
-    FALLBACK_WEEK;
-
-  const agora = useAgoraDialogue(activeWeek, store.activeDay);
+  const chat = useAgoraChat(
+    store.user?.chatSessions ?? [],
+    llm.config,
+    store.pack?.weeks ?? [],
+    store.saveChatSessions,
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setCardsDrawerOpen(false);
         setSettingsDrawerOpen(false);
+        setApiModalOpen(false);
         setCardModal({ open: false });
         setDebateModal((p) => ({ ...p, open: false }));
         setEdgeModal((p) => ({ ...p, open: false }));
@@ -132,6 +106,7 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
   }
 
   const { pack, user } = store;
+  const activeWeek = pack.weeks.find((w) => w.id === store.activeWeekId) ?? pack.weeks[0];
   const debateWeekScope = store.scope === 'ALL' ? activeWeek.id : store.scope;
 
   const handleScopeChange = (val: string) => {
@@ -142,16 +117,6 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
       return;
     }
     store.setScope(val);
-    if (location.pathname === '/' && val !== 'ALL') {
-      agora.selectWeekThread(val);
-    }
-  };
-
-  const handleSelectWeekFromSidebar = (wid: string) => {
-    const w = pack.weeks.find((x) => x.id === wid) ?? pack.weeks[0];
-    const firstUndone = w.dailyPropositions.find((dp) => !user.propProgress[dp.id]?.done);
-    store.selectWeekAndDay(wid, firstUndone ? firstUndone.day : 1);
-    agora.selectWeekThread(wid);
   };
 
   const handleJumpView = (
@@ -160,27 +125,6 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
   ) => {
     store.setScope(wid);
     navigate(route);
-  };
-
-  const handleSendExcerptToAgora = (book: LibraryBook, ann: PdfAnnotation) => {
-    store.selectWeekAndDay(book.weekId, 1);
-    agora.selectWeekThread(book.weekId);
-    agora.setQuickMode('原典精读');
-    const formattedTitle = book.title.startsWith('《') ? book.title : `《${book.title}》`;
-    const promptPiece = [
-      `精读 ${formattedTitle} 第 ${ann.page} 页【${ann.tag}】：`,
-      ann.quote ? `“${ann.quote}”` : '',
-      ann.note ? `我的批注：${ann.note}` : '',
-    ]
-      .filter(Boolean)
-      .join(' ');
-    agora.submitUserPrompt(promptPiece, {
-      threadKey: `${book.weekId}-D1`,
-      mode: '原典精读',
-      topicTitle: `${book.weekId} · ${book.title}`,
-    });
-    navigate('/');
-    store.showToast('已将 PDF 摘录与批注送往雅典广场展开思辨');
   };
 
   const handleFlyToThinker = (wid: string, thinkerId: string) => {
@@ -211,50 +155,37 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
   };
 
   const handleTourJumpArena = () => {
-    if (tour.currentStop) {
-      store.selectWeekAndDay(tour.weekId, tour.currentStop.day);
-      agora.selectWeekThread(tour.weekId);
-    }
+    const w = pack.weeks.find((x) => x.id === tour.weekId) ?? activeWeek;
     tour.stop();
     navigate('/');
+    void chat.openCurriculumWeek(w);
   };
 
-  const handleToggleLeftSidebar = () => {
-    if (focusMode) {
-      setFocusMode(false);
-      setLeftSidebarOpen(true);
-    } else {
-      setLeftSidebarOpen((p) => !p);
-    }
-  };
-
-  const handleToggleFocusMode = () => {
-    setFocusMode((prev) => {
-      const next = !prev;
-      store.showToast(next ? '已进入专注模式（隐藏侧边栏）' : '已退出专注模式');
-      return next;
+  const handleSendExcerptToAgora = (book: LibraryBook, ann: PdfAnnotation) => {
+    const formattedTitle = book.title.startsWith('《') ? book.title : `《${book.title}》`;
+    const question = [
+      `我在精读 ${formattedTitle} 第 ${ann.page} 页时标了一处【${ann.tag}】：`,
+      ann.quote ? `“${ann.quote}”` : '',
+      ann.note ? `我的想法是：${ann.note}` : '',
+      '请先帮我通俗讲清这段话的要点，再带我往深处拆解。',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    navigate('/');
+    void chat.sendMessage(question, {
+      forceNewFree: true,
+      kind: 'free',
+      newSessionTitle: `精读：${book.title.slice(0, 14)}`,
+      weekId: book.weekId,
+      chapterContext: `${book.weekId} 原典精读：${book.title}（${book.author}），第 ${ann.page} 页。`,
     });
-  };
-
-  const handleCopyTurnPrompt = (turn: SocraticTurn) => {
-    const dpRec = turn.propId ? user.propProgress[turn.propId] : undefined;
-    const txt = store.renderPromptTemplate({
-      weekTitle: agora.currentTopicTitle,
-      propId: turn.propId ?? turn.id,
-      proposition: turn.userQuestion,
-      stance: dpRec?.stance ?? '尚未表态（请先审问我的立场）',
-      reflection: dpRec?.reflection ?? turn.coreIntuition,
-      thinker: turn.quote.source,
-      work: turn.quote.source,
-      nextTopic: turn.nextBridge ?? '延伸主题交锋',
-    });
-    void store.copyToClipboard(txt, '已按当前陪练人格复制对抗 Prompt');
+    store.showToast('已将 PDF 摘录与笔记送往自由对话');
   };
 
   const handleSaveGlossaryCard = (entry: ConceptGlossaryEntry) => {
     const firstPhil = entry.philosophers[0];
     void store.upsertCard({
-      quarter: agora.isFlagship ? '雅典广场' : activeWeek.id,
+      quarter: chat.activeSession?.weekId ?? '雅典广场',
       thinkerId: firstPhil?.thinkerId ?? '',
       thinker: entry.philosophers.map((p) => p.name).join(' / ') || '哲学概念',
       work: entry.category,
@@ -262,7 +193,7 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
       proposition: entry.definition,
       boundary: entry.premiseAndBoundary,
       adversaries: entry.relatedTerms.join('、'),
-      realCase: `来自 Agora 思辨：${agora.currentTopicTitle}`,
+      realCase: `来自 Agora 思辨：${chat.activeSession?.title ?? entry.term}`,
       mastery: '已拆解',
     });
   };
@@ -299,23 +230,13 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
   return (
     <div className={`h-screen w-screen overflow-hidden bg-paper text-ink ${className}`}>
       <TopNavBar
-        pack={pack}
-        scope={store.scope}
-        currentTopicTitle={agora.currentTopicTitle}
         leftSidebarOpen={leftSidebarOpen}
-        focusMode={focusMode}
         isNightTheme={store.isNightTheme}
-        pathModeActive={pathFinder.active}
-        tourActive={tour.active}
-        onToggleLeftSidebar={handleToggleLeftSidebar}
-        onScopeChange={handleScopeChange}
-        onToggleFocusMode={handleToggleFocusMode}
+        llmReady={llm.config.ready}
+        llmModelLabel={llm.config.model || llm.config.provider}
+        onToggleLeftSidebar={() => setLeftSidebarOpen((p) => !p)}
         onToggleDayNight={() => void store.toggleDayNight()}
-        onTogglePathMode={() => {
-          tour.stop();
-          pathFinder.toggle();
-        }}
-        onStartTour={handleStartTour}
+        onOpenApiConfig={() => setApiModalOpen(true)}
         onOpenCards={() => setCardsDrawerOpen(true)}
         onOpenSettings={() => setSettingsDrawerOpen(true)}
       />
@@ -327,42 +248,46 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
             <LearningTreePage
               pack={pack}
               user={user}
-              activeWeek={activeWeek}
-              activeDay={store.activeDay}
               leftSidebarOpen={leftSidebarOpen}
-              focusMode={focusMode}
-              activeThreadId={agora.activeThreadId}
-              isFlagship={agora.isFlagship}
-              turns={agora.turns}
-              activeTerm={agora.activeTerm}
-              quickMode={agora.quickMode}
-              onChangeQuickMode={agora.setQuickMode}
-              onSelectFlagship={agora.selectFlagship}
-              onSelectWeek={handleSelectWeekFromSidebar}
-              onSelectDay={(d) => store.selectWeekAndDay(activeWeek.id, d)}
-              onOpenTerm={(term) => {
-                if (focusMode) setFocusMode(false);
-                agora.openConceptTerm(term);
+              freeSessions={chat.freeSessions}
+              activeFreeSessions={chat.activeFreeSessions}
+              archivedFreeSessions={chat.archivedFreeSessions}
+              curriculumSessions={chat.curriculumSessions}
+              curriculumSessionsByWeek={chat.curriculumSessionsByWeek}
+              activeSessionId={chat.activeSessionId}
+              activeSession={chat.activeSession}
+              depth={chat.depth}
+              isStreaming={chat.isStreaming}
+              activeTerm={chat.activeTerm}
+              llmReady={llm.config.ready}
+              llmModelLabel={llm.config.model || llm.config.provider}
+              onChangeDepth={chat.setDepth}
+              onNewChat={chat.startNewChat}
+              onSelectSession={chat.selectSession}
+              onRenameSession={(id, title) => {
+                chat.renameSession(id, title);
+                store.showToast('已重命名对话');
               }}
-              onCloseTerm={agora.closeConceptSidebar}
-              onFollowUp={agora.appendFollowUp}
-              onSubmitComposer={(txt) => {
-                if (!agora.isFlagship) {
-                  const currProp = activeWeek.dailyPropositions.find((x) => x.day === store.activeDay);
-                  if (currProp) {
-                    void store.saveReflection(currProp.id, txt);
-                  }
-                }
-                return agora.submitUserPrompt(txt);
+              onArchiveSession={(id) => {
+                chat.archiveSession(id);
+                store.showToast('已归档至「已归档对话」');
               }}
-              onPickStance={(pid, st) => void store.pickStance(pid, st)}
-              onToggleDone={(pid, tid) => void store.togglePropDone(pid, tid)}
-              onCopyTurnPrompt={handleCopyTurnPrompt}
+              onUnarchiveSession={(id) => {
+                chat.unarchiveSession(id);
+                store.showToast('已取消归档，移回自由对话');
+              }}
+              onDeleteSession={chat.deleteSession}
+              onOpenCurriculumWeek={chat.openCurriculumWeek}
+              onResetCurriculumWeek={chat.resetCurriculumWeek}
+              onSendMessage={chat.sendMessage}
+              onStopStreaming={chat.stopStreaming}
+              onOpenTerm={chat.openConceptTerm}
+              onCloseTerm={chat.closeConceptSidebar}
               onSaveGlossaryCard={handleSaveGlossaryCard}
               onCopyConceptPrompt={handleCopyConceptPrompt}
               onJumpView={handleJumpView}
               onFlyToThinker={handleFlyToThinker}
-              onOpenSettings={() => setSettingsDrawerOpen(true)}
+              onOpenApiConfig={() => setApiModalOpen(true)}
             />
           }
         />
@@ -374,7 +299,7 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
               user={user}
               scope={store.scope}
               leftSidebarOpen={leftSidebarOpen}
-              focusMode={focusMode}
+              focusMode={false}
               isNightTheme={store.isNightTheme}
               onAddPdfAnnotation={store.addPdfAnnotation}
               onUpdatePdfAnnotation={store.updatePdfAnnotation}
@@ -393,7 +318,7 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
               pack={pack}
               user={user}
               scope={store.scope}
-              focusMode={focusMode}
+              focusMode={false}
               selectedThinkerId={selectedThinkerId}
               onSelectThinkerId={setSelectedThinkerId}
               pathModeActive={pathFinder.active}
@@ -402,6 +327,12 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
               pathStatusText={pathFinder.statusText}
               onPathPick={pathFinder.pickNode}
               onExitPathMode={pathFinder.clear}
+              onScopeChange={handleScopeChange}
+              onTogglePathMode={() => {
+                tour.stop();
+                pathFinder.toggle();
+              }}
+              onStartTour={handleStartTour}
               tourActive={tour.active}
               tourWeekId={tour.weekId}
               tourIndex={tour.index}
@@ -428,7 +359,7 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
               pack={pack}
               user={user}
               scope={store.scope}
-              focusMode={focusMode}
+              focusMode={false}
               selectedThinkerId={selectedThinkerId}
               onSelectThinkerId={setSelectedThinkerId}
               pathModeActive={pathFinder.active}
@@ -437,6 +368,12 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
               pathStatusText={pathFinder.statusText}
               onPathPick={pathFinder.pickNode}
               onExitPathMode={pathFinder.clear}
+              onScopeChange={handleScopeChange}
+              onTogglePathMode={() => {
+                tour.stop();
+                pathFinder.toggle();
+              }}
+              onStartTour={handleStartTour}
               tourActive={tour.active}
               tourWeekId={tour.weekId}
               tourIndex={tour.index}
@@ -462,7 +399,8 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
               pack={pack}
               user={user}
               weekScope={debateWeekScope}
-              focusMode={focusMode}
+              focusMode={false}
+              onScopeChange={handleScopeChange}
               onAddChildBranch={(wid, pid) => setDebateModal({ open: true, weekId: wid, parentId: pid })}
               onDeleteCustomBranch={(wid, nid) => void store.deleteCustomDebateNode(wid, nid)}
               onCopyDebatePrompt={handleCopyDebatePrompt}
@@ -471,6 +409,15 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
           }
         />
       </Routes>
+
+      <ApiConfigModal
+        open={apiModalOpen}
+        config={llm.config}
+        saving={llm.saving}
+        onClose={() => setApiModalOpen(false)}
+        onSave={llm.saveConfig}
+        onTest={llm.testConnection}
+      />
 
       <CardsNotesDrawer
         open={cardsDrawerOpen}
@@ -519,7 +466,6 @@ const AtlasShell: React.FC<AtlasShellProps> = ({ className = '' }) => {
         }}
       />
 
-      {/* Quiet Bookish Toast Notification */}
       {store.toastMsg && (
         <div className="fixed bottom-5 right-5 z-50 rounded-full border border-hairlineStrong bg-ink px-4 py-2 text-xs font-medium text-paper shadow-observatory">
           {store.toastMsg}

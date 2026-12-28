@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CanvasBottomHud } from '../components/CanvasBottomHud';
 import { ForceConstellationSvg } from '../components/ForceConstellationSvg';
+import { GraphStudioBar } from '../components/GraphStudioBar';
 import { PathFinderBanner } from '../components/PathFinderBanner';
 import { ThinkerInspector } from '../components/ThinkerInspector';
 import { useCanvasCamera } from '../hooks/useCanvasCamera';
@@ -28,6 +29,9 @@ export interface ConstellationPageProps {
   readonly pathStatusText: string;
   readonly onPathPick: (id: string, thinkers: readonly ScopedThinker[], edges: ReturnType<typeof buildScopedUniverse>['edges']) => void;
   readonly onExitPathMode: () => void;
+  readonly onScopeChange: (scope: string) => void;
+  readonly onTogglePathMode: () => void;
+  readonly onStartTour: () => void;
   readonly tourActive: boolean;
   readonly tourWeekId: string;
   readonly tourIndex: number;
@@ -57,6 +61,9 @@ export const ConstellationPage: React.FC<ConstellationPageProps> = ({
   pathStatusText,
   onPathPick,
   onExitPathMode,
+  onScopeChange,
+  onTogglePathMode,
+  onStartTour,
   tourActive,
   tourWeekId,
   tourIndex,
@@ -144,8 +151,20 @@ export const ConstellationPage: React.FC<ConstellationPageProps> = ({
 
   return (
     <main className="agora-paper-canvas relative h-screen w-screen overflow-hidden pt-[52px]">
-      {/* Subtle Top-Left Cartographic Plate Title (matching agora-constellation.png) */}
-      <div className="pointer-events-none absolute left-6 top-[68px] z-10">
+      <GraphStudioBar
+        pack={pack}
+        scope={scope}
+        inspectorVisible={inspectorVisible}
+        showPathAndTour={true}
+        pathModeActive={pathModeActive}
+        tourActive={tourActive}
+        onScopeChange={onScopeChange}
+        onTogglePathMode={onTogglePathMode}
+        onStartTour={onStartTour}
+      />
+
+      {/* Subtle Cartographic Plate Title below GraphStudioBar */}
+      <div className="pointer-events-none absolute left-6 top-[112px] z-10">
         <div className="font-mono text-[10.5px] font-medium tracking-[0.14em] text-graphite dark:text-graphite uppercase">
           {activeWeekObj ? `PLATE · ${activeWeekObj.id} · CONSTELLATION` : 'PANORAMA ATLAS · 12 WEEKS'}
         </div>
