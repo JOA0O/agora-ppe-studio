@@ -1,0 +1,8 @@
+# Agora · 雅典广场 Python Dependencies
+# Core local web server & PDF streaming run on Python 3.9+ standard library alone.
+# Install the optional packages below to unlock:
+#   - 5-Sheet Excel study archive export & library Excel catalog parsing (openpyxl)
+#   - Annotated PDF copy export with burned-in highlights & margin notes (PyMuPDF)
+
+openpyxl>=3.1.0
+PyMuPDF>=1.24.0

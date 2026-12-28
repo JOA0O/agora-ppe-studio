@@ -1,0 +1,36 @@
+# Personal study progress, private notes & local exports (NEVER commit personal data!)
+/user_data/
+/data/
+*.xlsx
+*.docx
+
+# Local PDF Library (users drop their own PDFs here; keep only the onboarding guide tracked)
+/library/*
+!/library/README.md
+
+# Legacy local scripts & superseded prototype components (kept locally, excluded from open-source repo)
+/app/init_data.py
+/app/sync_exports.py
+/app/upgrade_v2_data.py
+/app/index.html
+/frontend/src/components/SkillTreePanel.tsx
+/frontend/src/components/DailyPropositionArena.tsx
+/frontend/src/components/WeekSkillCard.tsx
+
+# Design tool scratch metadata
+/.stitch/
+
+# Node & Frontend build / auto-synced static assets / TS build cache
+/frontend/node_modules/
+/frontend/dist/
+/frontend/public/pdfjs/
+*.tsbuildinfo
+
+# Python & OS artifacts
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.DS_Store
+Thumbs.db

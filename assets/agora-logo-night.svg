@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>Agora · 雅典广场 Logo (Night)</title>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#17191E" stroke="#2E3340" stroke-width="1.5"/>
+  <g transform="translate(12, 12) scale(1.25)">
+    <!-- Abacus -->
+    <rect x="5.5" y="3.6" width="21" height="2.3" rx="0.55" fill="#D8A24A"/>
+    <!-- Doric Echinus -->
+    <path d="M 7.2 6.6 L 24.8 6.6 Q 24.2 9.4 21.6 10.1 L 10.4 10.1 Q 7.8 9.4 7.2 6.6 Z" fill="#D8A24A"/>
+    <!-- Fluted Column Shaft -->
+    <path d="M 10.8 11.2 L 10.1 23.4" stroke="#D8A24A" stroke-width="1.85" stroke-linecap="butt"/>
+    <path d="M 14.3 11.2 L 14.05 23.4" stroke="#D8A24A" stroke-width="1.65" stroke-linecap="butt"/>
+    <path d="M 17.7 11.2 L 17.95 23.4" stroke="#D8A24A" stroke-width="1.65" stroke-linecap="butt"/>
+    <path d="M 21.2 11.2 L 21.9 23.4" stroke="#D8A24A" stroke-width="1.85" stroke-linecap="butt"/>
+    <!-- Two-tier Stylobate Base -->
+    <rect x="8.2" y="24.2" width="15.6" height="1.9" rx="0.45" fill="#D8A24A"/>
+    <rect x="5.5" y="26.9" width="21" height="2.2" rx="0.55" fill="#D8A24A"/>
+  </g>
+</svg>

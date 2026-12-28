@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" fill="none">
+  <title>Agora · 雅典广场 — 极简雅典石柱 LOGO 规范页</title>
+  <defs>
+    <g id="doric-column">
+      <rect x="5.5" y="3.6" width="21" height="2.3" rx="0.55" fill="currentColor"/>
+      <path d="M 7.2 6.6 L 24.8 6.6 Q 24.2 9.4 21.6 10.1 L 10.4 10.1 Q 7.8 9.4 7.2 6.6 Z" fill="currentColor"/>
+      <path d="M 10.8 11.2 L 10.1 23.4" stroke="currentColor" stroke-width="1.85" stroke-linecap="butt"/>
+      <path d="M 14.3 11.2 L 14.05 23.4" stroke="currentColor" stroke-width="1.65" stroke-linecap="butt"/>
+      <path d="M 17.7 11.2 L 17.95 23.4" stroke="currentColor" stroke-width="1.65" stroke-linecap="butt"/>
+      <path d="M 21.2 11.2 L 21.9 23.4" stroke="currentColor" stroke-width="1.85" stroke-linecap="butt"/>
+      <rect x="8.2" y="24.2" width="15.6" height="1.9" rx="0.45" fill="currentColor"/>
+      <rect x="5.5" y="26.9" width="21" height="2.2" rx="0.55" fill="currentColor"/>
+    </g>
+  </defs>
+
+  <!-- Left Half: Day Mode (Paper & Ink) -->
+  <rect x="0" y="0" width="440" height="340" fill="#F9F7F2"/>
+  <line x1="440" y1="0" x2="440" y2="340" stroke="#E2DDD5" stroke-width="1"/>
+  <text x="36" y="38" fill="#66615A" font-family="DM Sans, Microsoft YaHei, sans-serif" font-size="11" letter-spacing="1.6" font-weight="600">DAY · 纸墨版 (#F9F7F2 / #2C4A6E)</text>
+
+  <!-- Day Large Icon Emblem -->
+  <rect x="36" y="64" width="112" height="112" rx="24" fill="#FFFFFF" stroke="#E2DDD5" stroke-width="1.5"/>
+  <g transform="translate(52, 80) scale(2.5)" style="color:#2C4A6E">
+    <use href="#doric-column"/>
+  </g>
+
+  <!-- Day Horizontal Lockup -->
+  <rect x="36" y="210" width="368" height="82" rx="14" fill="#FFFFFF" stroke="#E2DDD5" stroke-width="1"/>
+  <rect x="58" y="229" width="44" height="44" rx="10" fill="#F9F7F2" stroke="#E2DDD5" stroke-width="1"/>
+  <g transform="translate(64, 235) scale(1)" style="color:#2C4A6E">
+    <use href="#doric-column"/>
+  </g>
+  <text x="118" y="254" fill="#22201E" font-family="Newsreader, Noto Serif SC, Songti SC, Georgia, serif" font-size="24" font-weight="600">Agora · 雅典广场</text>
+  <text x="119" y="274" fill="#66615A" font-family="DM Sans, Microsoft YaHei, sans-serif" font-size="11.5" letter-spacing="0.8">SOCRATIC PPE STUDIO</text>
+
+  <!-- Day Small Sizes Preview -->
+  <text x="180" y="84" fill="#66615A" font-family="DM Sans, Microsoft YaHei, sans-serif" font-size="11">多尺寸清晰度检视</text>
+  <rect x="180" y="102" width="52" height="52" rx="12" fill="#FFFFFF" stroke="#E2DDD5" stroke-width="1"/>
+  <g transform="translate(188, 110) scale(1.125)" style="color:#2C4A6E"><use href="#doric-column"/></g>
+  <rect x="248" y="114" width="36" height="36" rx="8" fill="#FFFFFF" stroke="#E2DDD5" stroke-width="1"/>
+  <g transform="translate(254, 120) scale(0.75)" style="color:#2C4A6E"><use href="#doric-column"/></g>
+  <rect x="300" y="122" width="24" height="24" rx="6" fill="#FFFFFF" stroke="#E2DDD5" stroke-width="1"/>
+  <g transform="translate(304, 126) scale(0.5)" style="color:#2C4A6E"><use href="#doric-column"/></g>
+
+  <!-- Right Half: Night Mode (Deep Slate & Amber Gold) -->
+  <rect x="440" y="0" width="440" height="340" fill="#17191E"/>
+  <text x="476" y="38" fill="#9499A6" font-family="DM Sans, Microsoft YaHei, sans-serif" font-size="11" letter-spacing="1.6" font-weight="600">NIGHT · 石板琥珀版 (#17191E / #D8A24A)</text>
+
+  <!-- Night Large Icon Emblem -->
+  <rect x="476" y="64" width="112" height="112" rx="24" fill="#22262F" stroke="#2E3340" stroke-width="1.5"/>
+  <g transform="translate(492, 80) scale(2.5)" style="color:#D8A24A">
+    <use href="#doric-column"/>
+  </g>
+
+  <!-- Night Horizontal Lockup -->
+  <rect x="476" y="210" width="368" height="82" rx="14" fill="#22262F" stroke="#2E3340" stroke-width="1"/>
+  <rect x="498" y="229" width="44" height="44" rx="10" fill="#17191E" stroke="#2E3340" stroke-width="1"/>
+  <g transform="translate(504, 235) scale(1)" style="color:#D8A24A">
+    <use href="#doric-column"/>
+  </g>
+  <text x="558" y="254" fill="#E8E4DC" font-family="Newsreader, Noto Serif SC, Songti SC, Georgia, serif" font-size="24" font-weight="600">Agora · 雅典广场</text>
+  <text x="559" y="274" fill="#9499A6" font-family="DM Sans, Microsoft YaHei, sans-serif" font-size="11.5" letter-spacing="0.8">SOCRATIC PPE STUDIO</text>
+
+  <!-- Night Small Sizes Preview -->
+  <text x="620" y="84" fill="#9499A6" font-family="DM Sans, Microsoft YaHei, sans-serif" font-size="11">多尺寸清晰度检视</text>
+  <rect x="620" y="102" width="52" height="52" rx="12" fill="#22262F" stroke="#2E3340" stroke-width="1"/>
+  <g transform="translate(628, 110) scale(1.125)" style="color:#D8A24A"><use href="#doric-column"/></g>
+  <rect x="688" y="114" width="36" height="36" rx="8" fill="#22262F" stroke="#2E3340" stroke-width="1"/>
+  <g transform="translate(694, 120) scale(0.75)" style="color:#D8A24A"><use href="#doric-column"/></g>
+  <rect x="740" y="122" width="24" height="24" rx="6" fill="#22262F" stroke="#2E3340" stroke-width="1"/>
+  <g transform="translate(744, 126) scale(0.5)" style="color:#D8A24A"><use href="#doric-column"/></g>
+</svg>

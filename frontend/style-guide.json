@@ -1,0 +1,90 @@
+{
+  "project": "Agora (雅典广场) - Socratic PPE Studio",
+  "stitchProjectId": "projects/6139006349562704397",
+  "designSystemAsset": "assets/0ad27bd1e0a54519bae6b7550e356026",
+  "syncedAt": "2026-12-27T19:23:00+08:00",
+  "defaultMode": "agora-day",
+  "themes": {
+    "agora-day": {
+      "label": "日间 · 纸墨",
+      "description": "Warm Paper & Ink",
+      "colors": {
+        "surfacePaper": "#F9F7F2",
+        "surfaceParchment": "#F3EFE6",
+        "surfaceSheet": "#FFFFFF",
+        "surfaceLinen": "#EBE5DA",
+        "inkPrimary": "#22201E",
+        "inkSoft": "#44403B",
+        "inkGraphite": "#66615A",
+        "accentPrimary": "#2C4A6E",
+        "accentPrimaryStrong": "#123356",
+        "accentTerracotta": "#9E4735",
+        "accentSage": "#3B6B52",
+        "accentOchre": "#9A7228",
+        "accentIndigo": "#475B8A",
+        "accentAmethyst": "#6B4E8A",
+        "hairline": "#E2DDD5",
+        "hairlineStrong": "#CEC7BC"
+      }
+    },
+    "agora-night": {
+      "label": "深夜 · 石板琥珀",
+      "description": "Deep Slate & Amber Gold",
+      "colors": {
+        "surfacePaper": "#17191E",
+        "surfaceParchment": "#1D2027",
+        "surfaceSheet": "#22262F",
+        "surfaceLinen": "#2A2F3B",
+        "inkPrimary": "#E8E4DC",
+        "inkSoft": "#C6C1B8",
+        "inkGraphite": "#9499A6",
+        "accentPrimary": "#D8A24A",
+        "accentPrimaryStrong": "#E6B86A",
+        "accentTerracotta": "#D46B58",
+        "accentSage": "#63B087",
+        "accentOchre": "#D8A24A",
+        "accentIndigo": "#8EA2DF",
+        "accentAmethyst": "#B48EE0",
+        "hairline": "#2E3340",
+        "hairlineStrong": "#3E4556"
+      }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "serif": ["Newsreader", "Noto Serif SC", "Songti SC", "STSong", "Georgia", "serif"],
+      "sans": ["DM Sans", "Microsoft YaHei", "Segoe UI", "system-ui", "sans-serif"],
+      "mono": ["JetBrains Mono", "Consolas", "monospace"]
+    },
+    "proseMaxWidth": "720px",
+    "proseLineHeight": "1.8",
+    "scale": {
+      "headline-lg": { "size": "32px", "lineHeight": "42px", "weight": "500", "tracking": "-0.02em" },
+      "headline-md": { "size": "26px", "lineHeight": "36px", "weight": "500", "tracking": "-0.015em" },
+      "headline-sm": { "size": "20px", "lineHeight": "28px", "weight": "600", "tracking": "-0.01em" },
+      "body-prose": { "size": "17px", "lineHeight": "30.6px", "weight": "400" },
+      "body-md": { "size": "15px", "lineHeight": "24px", "weight": "400" },
+      "body-sm": { "size": "13px", "lineHeight": "20px", "weight": "400" },
+      "label-md": { "size": "12px", "lineHeight": "16px", "weight": "500", "tracking": "0.02em" }
+    }
+  },
+  "spacing": {
+    "topBarHeight": "52px",
+    "leftSidebarWidth": "272px",
+    "rightConceptSidebarWidth": "320px",
+    "thinkerFolioWidth": "336px",
+    "readingMaxWidth": "720px",
+    "composerBottomClearance": "176px"
+  },
+  "borderRadius": {
+    "panel": "14px",
+    "card": "12px",
+    "control": "8px",
+    "pill": "9999px"
+  },
+  "shadows": {
+    "card": "none",
+    "composer": "0 4px 18px rgba(34, 32, 30, 0.05)",
+    "drawer": "0 12px 32px rgba(34, 32, 30, 0.10)"
+  }
+}

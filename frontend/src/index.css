@@ -1,0 +1,237 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Default: Agora Day (Paper & Ink) */
+:root,
+html[data-theme="agora-day"],
+html[data-theme="parchment"] {
+  --c-bg: 249 247 242;          /* #F9F7F2 Warm Ivory Paper */
+  --c-parchment: 243 239 230;   /* #F3EFE6 Soft Parchment Sidebar */
+  --c-panel: 255 255 255;       /* #FFFFFF Pure Cream Sheet */
+  --c-card: 243 239 230;        /* #F3EFE6 */
+  --c-elevated: 235 229 218;    /* #EBE5DA Pressed Linen */
+  --c-text: 34 32 30;           /* #22201E Deep Charcoal Ink */
+  --c-soft: 68 64 59;           /* #44403B Warm Editorial Slate */
+  --c-muted: 102 97 90;         /* #66615A Warm Graphite */
+  --c-accent: 44 74 110;        /* #2C4A6E Academic Navy Blue */
+  --c-on-accent: 255 255 255;   /* #FFFFFF */
+  --c-crimson: 158 71 53;       /* #9E4735 Dark Terracotta Clay */
+  --c-gold: 154 114 40;         /* #9A7228 Antique Ochre */
+  --c-green: 59 107 82;         /* #3B6B52 Botanical Sage */
+  --c-indigo: 68 92 138;        /* #445C8A Scholarly Indigo */
+  --c-purple: 107 78 138;       /* #6B4E8A Plum */
+  --c-hairline: #E2DDD5;
+  --c-hairline-strong: #CFC8BC;
+  --c-grid: rgba(115, 110, 102, 0.16);
+  --shadow-observatory: 0 8px 24px rgba(34, 32, 30, 0.08);
+  --shadow-composer: 0 4px 18px rgba(34, 32, 30, 0.05);
+  --shadow-subtle: 0 1px 3px rgba(34, 32, 30, 0.06);
+}
+
+/* Agora Night (Deep Slate Gray + Amber Gold) */
+html[data-theme="agora-night"],
+html[data-theme="dark"] {
+  --c-bg: 23 25 30;             /* #17191E Deep Slate Canvas */
+  --c-parchment: 29 32 39;      /* #1D2027 Slate Sidebar */
+  --c-panel: 34 38 47;          /* #22262F Slate Sheet */
+  --c-card: 29 32 39;           /* #1D2027 */
+  --c-elevated: 44 49 61;       /* #2C313D Elevated Desk Slate */
+  --c-text: 232 228 220;        /* #E8E4DC Warm Parchment Ink */
+  --c-soft: 198 193 184;        /* #C6C1B8 */
+  --c-muted: 148 153 166;       /* #9499A6 Muted Ash Graphite */
+  --c-accent: 216 162 74;       /* #D8A24A Burnished Amber Gold */
+  --c-on-accent: 23 25 30;      /* #17191E */
+  --c-crimson: 212 107 88;      /* #D46B58 Warm Night Terracotta */
+  --c-gold: 216 162 74;         /* #D8A24A Amber Gold */
+  --c-green: 99 176 135;        /* #63B087 Night Sage */
+  --c-indigo: 142 162 223;      /* #8EA2DF */
+  --c-purple: 180 142 224;      /* #B48EE0 */
+  --c-hairline: #2E3340;
+  --c-hairline-strong: #41485A;
+  --c-grid: rgba(216, 162, 74, 0.11);
+  --shadow-observatory: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-composer: 0 6px 22px rgba(0, 0, 0, 0.34);
+  --shadow-subtle: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Optional Studio Theme: Oxford Study */
+html[data-theme="oxford"] {
+  --c-bg: 16 27 24;
+  --c-parchment: 21 35 31;
+  --c-panel: 26 44 39;
+  --c-card: 21 35 31;
+  --c-elevated: 35 58 51;
+  --c-text: 240 237 228;
+  --c-soft: 204 201 190;
+  --c-muted: 144 162 154;
+  --c-accent: 214 172 90;
+  --c-on-accent: 16 27 24;
+  --c-crimson: 216 106 92;
+  --c-gold: 214 172 90;
+  --c-green: 92 186 142;
+  --c-indigo: 138 158 220;
+  --c-purple: 182 138 224;
+  --c-hairline: rgba(214, 172, 90, 0.18);
+  --c-hairline-strong: rgba(214, 172, 90, 0.32);
+  --c-grid: rgba(214, 172, 90, 0.10);
+  --shadow-observatory: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-composer: 0 6px 22px rgba(0, 0, 0, 0.36);
+  --shadow-subtle: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+/* Optional Studio Theme: Architectural Blueprint */
+html[data-theme="blueprint"] {
+  --c-bg: 12 27 48;
+  --c-parchment: 16 35 62;
+  --c-panel: 21 44 78;
+  --c-card: 16 35 62;
+  --c-elevated: 31 60 104;
+  --c-text: 232 241 252;
+  --c-soft: 188 206 230;
+  --c-muted: 132 158 194;
+  --c-accent: 112 198 242;
+  --c-on-accent: 12 27 48;
+  --c-crimson: 234 114 104;
+  --c-gold: 235 188 94;
+  --c-green: 84 198 152;
+  --c-indigo: 146 172 246;
+  --c-purple: 186 144 240;
+  --c-hairline: rgba(132, 186, 240, 0.18);
+  --c-hairline-strong: rgba(132, 186, 240, 0.34);
+  --c-grid: rgba(132, 186, 240, 0.13);
+  --shadow-observatory: 0 12px 32px rgba(2, 12, 27, 0.48);
+  --shadow-composer: 0 6px 22px rgba(2, 12, 27, 0.38);
+  --shadow-subtle: 0 1px 4px rgba(2, 12, 27, 0.3);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: 'DM Sans', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+/* Fine-press Cartographic Paper Canvas for Constellation, Timeline & Debate Tree */
+.agora-paper-canvas,
+.observatory-backdrop {
+  background-color: rgb(var(--c-bg));
+  background-image: radial-gradient(var(--c-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Clean Editorial Surface Panels (1px warm hairline, minimal shadow) */
+.glass-panel {
+  background-color: rgb(var(--c-panel) / 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--c-hairline);
+}
+
+.glass-strong {
+  background-color: rgb(var(--c-panel));
+  border: 1px solid var(--c-hairline-strong);
+}
+
+/* Smooth CSS-Grid Accordion Transition */
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.accordion-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.accordion-inner {
+  overflow: hidden;
+}
+
+/* Subtle Scholarly Scrollbar */
+.custom-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: var(--c-hairline-strong);
+  border-radius: 9999px;
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.edge-flow {
+  animation: dashFlow 1.5s linear infinite;
+}
+
+@keyframes pulseHalo {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.ring-pulse {
+  animation: pulseHalo 2.4s ease-in-out infinite;
+}
+
+/* pdf.js v6 TextLayer precise alignment for interactive text-selection highlighting */
+.pdf-text-layer {
+  color-scheme: only light;
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+  z-index: 2;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor, 1) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.pdf-text-layer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.pdf-text-layer > :not(.markedContent),
+.pdf-text-layer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.pdf-text-layer .markedContent {
+  display: contents;
+}
+
+.pdf-text-layer ::selection {
+  background: rgb(var(--c-accent) / 0.28);
+  color: transparent;
+}
+
+.pdf-night-canvas {
+  filter: invert(0.88) hue-rotate(180deg) contrast(0.94) sepia(0.08);
+}
