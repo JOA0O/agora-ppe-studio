@@ -175,23 +175,33 @@ export function useAtlasStore(): AtlasStoreValue {
     void reloadBootstrap();
   }, [reloadBootstrap]);
 
+  // Each PUT is a complete snapshot. Keep writes in UI order even on a slow disk.
+  const pendingSave = useRef<Promise<boolean>>(Promise.resolve(true));
   const persistUser = useCallback(
     async (nextUser: UserProfile, toastOnSuccess?: string) => {
       setUser(nextUser);
       userRef.current = nextUser;
-      try {
-        const res = await fetch('/api/user', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(nextUser),
-        });
-        const d = await res.json();
-        if (d.ok && toastOnSuccess) {
-          showToast(toastOnSuccess);
+      const write = pendingSave.current.then(async () => {
+        try {
+          const res = await fetch('/api/user', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(nextUser),
+          });
+          const d = await res.json();
+          if (!res.ok || !d.ok) {
+            showToast(d.error ? `本地保存失败：${d.error}` : '本地保存失败，请检查后端服务');
+            return false;
+          }
+          if (toastOnSuccess) showToast(toastOnSuccess);
+          return true;
+        } catch {
+          showToast('保存到本地失败，请检查后端服务');
+          return false;
         }
-      } catch {
-        showToast('保存到本地失败，请检查后端服务');
-      }
+      });
+      pendingSave.current = write;
+      await write;
     },
     [showToast],
   );
@@ -637,6 +647,10 @@ export function useAtlasStore(): AtlasStoreValue {
 
   const exportExcel = useCallback(async () => {
     try {
+      if (!(await pendingSave.current)) {
+        showToast('最新修改尚未保存，已暂停导出。请重新保存后重试');
+        return;
+      }
       const res = await fetch('/api/export/xlsx', { method: 'POST' });
       const d = await res.json();
       showToast(d.ok ? '已导出 5-Sheet Excel 档案（含 PDF 精读笔记）' : `导出失败：${d.error}`);
@@ -649,6 +663,10 @@ export function useAtlasStore(): AtlasStoreValue {
     async (file: File) => {
       try {
         const text = await file.text();
+        if (!(await pendingSave.current)) {
+          showToast('最新修改尚未保存，已暂停导入。请重新保存后重试');
+          return;
+        }
         const res = await fetch('/api/pack/import', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
