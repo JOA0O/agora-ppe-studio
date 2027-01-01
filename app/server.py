@@ -10,6 +10,8 @@ import mimetypes
 import os
 import re
 import sys
+import tempfile
+import threading
 import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -369,7 +371,18 @@ def build_annotated_pdf_bytes(src_path, annotations):
         doc.close()
 
 
+_profile_lock = threading.RLock()
+_PROFILE_MAPS = ("settings", "propProgress", "thinkerStatus", "customDebateNodes",
+                 "customEdges", "savedCoords", "pdfAnnotations", "pdfProgress")
+_PROFILE_LISTS = ("cards", "marginNotes", "stanceHistory", "chatSessions")
+
+
 def load_user():
+    with _profile_lock:
+        return _load_user()
+
+
+def _load_user():
     os.makedirs(USER_DIR, exist_ok=True)
     if not os.path.exists(USER_PATH):
         u = default_user_profile()
@@ -381,21 +394,38 @@ def load_user():
     u.setdefault("settings", {})
     for k, v in d_set.items():
         u["settings"].setdefault(k, v)
-    for k in ("propProgress", "thinkerStatus", "customDebateNodes", "customEdges", "savedCoords", "pdfAnnotations", "pdfProgress"):
+    for k in _PROFILE_MAPS:
         u.setdefault(k, {})
-    for k in ("cards", "marginNotes", "stanceHistory", "chatSessions"):
+    for k in _PROFILE_LISTS:
         u.setdefault(k, [])
     return u
 
 
 def save_user(u):
-    os.makedirs(USER_DIR, exist_ok=True)
-    u["updatedAt"] = datetime.now().strftime("%Y-%m-%d %H:%M")
-    tmp = USER_PATH + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(u, f, ensure_ascii=False, indent=2)
-    os.replace(tmp, USER_PATH)
-    return u
+    # PUT replaces a whole profile. Refuse partial snapshots before touching disk.
+    if not isinstance(u, dict):
+        raise ValueError("学习档案必须为 JSON 对象")
+    for keys, kind in ((_PROFILE_MAPS, dict), (_PROFILE_LISTS, list)):
+        for key in keys:
+            if not isinstance(u.get(key), kind):
+                raise ValueError(f"学习档案字段缺失或格式错误：{key}")
+    with _profile_lock:
+        os.makedirs(USER_DIR, exist_ok=True)
+        saved = dict(u, updatedAt=datetime.now().strftime("%Y-%m-%d %H:%M"))
+        tmp = tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", prefix="profile-", suffix=".tmp",
+            dir=USER_DIR, delete=False,
+        )
+        try:
+            with tmp:
+                json.dump(saved, tmp, ensure_ascii=False, indent=2, allow_nan=False)
+                tmp.flush()
+                os.fsync(tmp.fileno())
+            os.replace(tmp.name, USER_PATH)
+        finally:
+            if os.path.exists(tmp.name):
+                os.unlink(tmp.name)
+        return saved
 
 
 def export_xlsx_v3(pack, user, out_path=XLSX_PATH):
@@ -891,11 +921,12 @@ class AtlasHandler(BaseHTTPRequestHandler):
                 out_fp = os.path.join(PACKS_DIR, f"{pid}.json")
                 with open(out_fp, "w", encoding="utf-8") as f:
                     json.dump(pack, f, ensure_ascii=False, indent=2)
-                user = load_user()
-                user["activePackId"] = pid
-                if pack["weeks"]:
-                    user["activeWeekId"] = pack["weeks"][0]["id"]
-                save_user(user)
+                with _profile_lock:
+                    user = load_user()
+                    user["activePackId"] = pid
+                    if pack["weeks"]:
+                        user["activeWeekId"] = pack["weeks"][0]["id"]
+                    save_user(user)
                 self._send_json({"ok": True, "packId": pid})
             except Exception as e:
                 self._send_json({"ok": False, "error": str(e)}, code=400)
